@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Order</title>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            text-align: center;
+            color: white;
+            background: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836") no-repeat center/cover;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        
+        h1 {
+            margin-top: 20px;
+        }
+        
+        #dateTime {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+        
+        form {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 15px;
+            width: 320px;
+            margin: 30px auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        input,
+        textarea {
+            width: 90%;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background: #ff4b2b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #ff416c;
+        }
+        
+        #successBox {
+            display: none;
+            margin-top: 20px;
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 12px;
+            width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍔 Food Order System</h1>
+    <p id="dateTime"></p>
+
+    <form action="https://api.web3forms.com/submit" method="POST" id="orderForm">
+
+        <h2>Order Your Food</h2>
+
+        <input type="hidden" name="access_key" value="a3d208ca-86bd-4cbb-b330-af8e9c2d7b81">
+
+        <!-- ✅ FOOD INPUT -->
+        <input type="text" name="food" placeholder="Enter Food Name" required>
+
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <input type="text" name="phone" placeholder="Your Number" required>
+        <input type="number" name="quantity" placeholder="Quantity" required>
+        <textarea name="address" placeholder="Your Address" required></textarea>
+
+        <button type="submit">Order Now 🚀</button>
+
+    </form>
+
+    <div id="successBox">
+        <h3>✅ Order placed successfully!</h3>
+        <p id="orderDetails"></p>
+    </div>
+
+    <script>
+        const form = document.getElementById("orderForm");
+        const successBox = document.getElementById("successBox");
+        const orderDetails = document.getElementById("orderDetails");
+
+        /* ⏰ Live Time */
+        function updateTime() {
+            const now = new Date();
+            document.getElementById("dateTime").innerHTML =
+                "📅 " + now.toLocaleDateString() + " | ⏰ " + now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+
+        /* 🚀 Submit */
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const name = form.name.value;
+            const food = form.food.value;
+            const quantity = form.quantity.value;
+            const address = form.address.value;
+
+            const orderId = "ORD" + Math.floor(Math.random() * 1000000);
+
+            fetch(this.action, {
+                    method: "POST",
+                    body: new FormData(this)
+                })
+                .then(() => {
+
+                    successBox.style.display = "block";
+
+                    orderDetails.innerHTML = `
+        👤 Name: <b>${name}</b><br>
+        🍔 Food: <b>${food}</b><br>
+        🔢 Quantity: <b>${quantity}</b><br>
+        🆔 Order ID: <b>${orderId}</b><br>
+        📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}" target="_blank">View Location</a><br><br>
+
+        🔴 Status: <span id="status">Preparing...</span>
+        `;
+
+                    form.reset();
+                    trackOrder();
+                })
+                .catch(() => alert("❌ Failed!"));
+        });
+
+        /* 🚚 Tracking */
+        function trackOrder() {
+            const status = document.getElementById("status");
+
+            setTimeout(() => status.innerHTML = "👨‍🍳 Preparing...", 3000);
+            setTimeout(() => status.innerHTML = "🛵 Out for Delivery...", 7000);
+            setTimeout(() => status.innerHTML = "✅ Delivered!", 12000);
+        }
+    </script>
+
+</body>
+
+</html>
